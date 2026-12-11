@@ -184,43 +184,56 @@ for r in list(tp.runs):
     r._r.getparent().remove(r._r)
 rr = tp.add_run(title)
 rr._r.get_or_add_rPr().append(parse_xml('<w:kern %s w:val="48"/>' % nsdecls("w")))
+# slightly more space between the title and the author row (+4 pt)
+_tpr = title_p.find(qn("w:pPr"))
+for _old in _tpr.findall(qn("w:spacing")): _tpr.remove(_old)
+_tpr.append(parse_xml('<w:spacing %s w:before="100" w:beforeAutospacing="1" w:after="180" w:afterAutospacing="0"/>' % nsdecls("w")))
 
-# 3) authors: four author blocks, one per column, using the template's Author style and 9 pt lines
+# 3) authors: IEEE Word template's side-by-side author columns, 4 equal columns in one row.
+#    Each block: name, then 3 affiliation lines (the template's italic affiliation lines).
 a_sect = author_sect_p.find(qn("w:pPr")).find(qn("w:sectPr"))
 a_cols = a_sect.find(qn("w:cols"))
-a_cols.set(qn("w:num"), "4"); a_cols.set(qn("w:space"), "100"); a_cols.set(qn("w:equalWidth"), "0")
-for wcol, sp in ((2900, 100), (2300, 100), (2300, 100), (2320, 0)):
-    c = parse_xml('<w:col %s w:w="%d" w:space="%d"/>' % (nsdecls("w"), wcol, sp))
-    a_cols.append(c)
+a_cols.set(qn("w:num"), "4"); a_cols.set(qn("w:space"), "240"); a_cols.set(qn("w:equalWidth"), "1")
+for c in list(a_cols):
+    a_cols.remove(c)
 names = re.findall(r"\\IEEEauthorblockN\{(.*?)\}\n", tex)
-blocksA = re.findall(r"\\IEEEauthorblockA\{(.*)\}\}?\n", tex)
+blocksA = re.findall(r"\\IEEEauthorblockA\{(.*?)\}\n", tex, re.S)
 authors = []
-for n, a in zip(names, blocksA):
-    items = [x.strip() for x in a.split(r"\\")]
+for n, ab in zip(names, blocksA):
     lines = []
-    for it in items:
-        it = re.sub(r"^\{\\footnotesize\s*", "", it)
-        it = it.rstrip("}")
+    for it in ab.split(r"\\"):
+        it = it.strip()
         ital = it.startswith(r"\textit{")
-        txt = re.sub(r"^\\textit\{", "", it).rstrip("}") if ital else it
-        lines.append((txt, ital))
+        txt = it[len(r"\textit{"):-1] if ital else it
+        lines.append((txt.replace("\\&", "&"), ital))
     authors.append((n, lines))
 assert len(authors) == 4, authors
 anchor = author_sect_p
 p = parse_xml('<w:p %s><w:pPr><w:pStyle w:val="Author"/><w:spacing w:before="100" w:beforeAutospacing="1"/></w:pPr></w:p>' % nsdecls("w"))
 anchor.addprevious(p)
+# slightly more space between the title and the author row: a 4 pt spacer paragraph above the author row
+p.getprevious().addprevious(parse_xml('<w:p %s><w:pPr><w:spacing w:before="0" w:after="0" w:line="40" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>' % nsdecls("w")))
 par = Paragraph(p, doc._body)
+# slightly more line spacing inside each author block (name to affiliation lines), ~+1.5 pt per line
+_apr = par._p.get_or_add_pPr()
+for _old in _apr.findall(qn("w:spacing")): _apr.remove(_old)
+_apr.append(parse_xml('<w:spacing %s w:before="100" w:beforeAutospacing="1" w:line="288" w:lineRule="auto"/>' % nsdecls("w")))
 for idx, (n, lines) in enumerate(authors):
     add_runs(par, inline(n), 9)
     for txt, ital in lines:
         par.add_run().add_break()
         for t, f in inline(txt):
-            r = par.add_run(t); r.font.size = Pt(8 if "@" in t else 9)
+            r = par.add_run(t); r.font.size = Pt(9)
             if ital: r.italic = True
     if idx < 3:
         par.add_run().add_break(WD_BREAK.COLUMN)
 # make sure the author section paragraph itself stays tiny
 Paragraph(author_sect_p, doc._body)
+# slightly more space between the author row and the abstract (+4 pt)
+_sp = author_sect_p.find(qn("w:pPr"))
+for _old in _sp.findall(qn("w:spacing")): _sp.remove(_old)
+_sp.append(parse_xml('<w:spacing %s w:before="0" w:after="60" w:line="140" w:lineRule="exact"/>' % nsdecls("w")))
+author_sect_p.addnext(parse_xml('<w:p %s><w:pPr><w:spacing w:before="0" w:after="0" w:line="70" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>' % nsdecls("w")))
 
 # ---------------------------------------------------------------- content builders
 def para(style, runs=None, text=None):
@@ -260,13 +273,27 @@ def cell_set(cell, text, style, jc=None, indent=False, bold=False, size=None):
 from docx.enum.text import WD_ALIGN_PARAGRAPH as AL
 
 
-def make_table(header_rows, rows, widths, left_cols=1, text_cols=(), size=None, margin=None):
+def make_table(header_rows, rows, widths, left_cols=1, text_cols=(), size=None, margin=None, grid=True):
     """header_rows: list of rows; each row is list of (text, span). rows: list of list of str."""
     ncols = len(widths)
     t = doc.add_table(rows=len(header_rows) + len(rows), cols=ncols)
     tbl = t._tbl
     tbl.remove(tbl.tblPr)
     tbl.insert(0, copy.deepcopy(tbl_proto))
+    if grid:
+        # Table I: full grid, 0.5 pt single lines on every cell side
+        b = tbl.tblPr.find(qn("w:tblBorders"))
+        for e in b:
+            e.set(qn("w:val"), "single"); e.set(qn("w:sz"), "4"); e.set(qn("w:color"), "000000")
+    else:
+        # booktabs look: top and bottom rules, rule under the header, no vertical lines
+        b = tbl.tblPr.find(qn("w:tblBorders"))
+        for e in list(b):
+            b.remove(e)
+        for side, val, sz in (("top", "single", "8"), ("left", "nil", "0"), ("bottom", "single", "8"),
+                              ("right", "nil", "0"), ("insideH", "nil", "0"), ("insideV", "nil", "0")):
+            b.append(parse_xml('<w:%s %s w:val="%s" w:sz="%s" w:space="0" w:color="000000"/>' % (side, nsdecls("w"), val, sz)))
+        _booktabs_tbl = t
     if margin:
         tbl.tblPr.append(parse_xml('<w:tblCellMar %s><w:left w:w="%d" w:type="dxa"/><w:right w:w="%d" w:type="dxa"/></w:tblCellMar>' % (nsdecls("w"), margin, margin)))
     grid = tbl.find(qn("w:tblGrid"))
@@ -298,6 +325,14 @@ def make_table(header_rows, rows, widths, left_cols=1, text_cols=(), size=None, 
     for r in t.rows:
         for ci, tc in enumerate(r._tr.findall(qn("w:tc"))):
             pass
+    if not grid:
+        last_h = len(header_rows) - 1
+        col = 0
+        for tc in t.rows[last_h]._tr.findall(qn("w:tc")):
+            tcPr = tc.get_or_add_tcPr()
+            old = tcPr.find(qn("w:tcBorders"))
+            if old is not None: tcPr.remove(old)
+            tcPr.append(parse_xml('<w:tcBorders %s><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:tcBorders>' % nsdecls("w")))
     # cell widths
     for r in t.rows:
         col = 0
@@ -323,7 +358,7 @@ def parse_tabular(block):
     for line in inner.split("\n"):
         line = line.strip()
         if not line: continue
-        if line.startswith(r"\toprule"): continue
+        if line.startswith(r"\toprule") or line.startswith(r"\hline"): continue
         if line.startswith(r"\midrule"):
             seen_mid += 1; cur = data if seen_mid == 1 else cur; continue
         if line.startswith(r"\bottomrule"): continue
@@ -331,6 +366,8 @@ def parse_tabular(block):
         if line.endswith("\\"): line = line[:-1]
         cells = [c.strip() for c in re.split(r"(?<!\\)&", line)]
         cur.append(cells)
+    if not data and hdr:  # grid table (Table I) has no \midrule: first row is the header
+        hdr, data = hdr[:1], hdr[1:]
     return hdr, data
 
 
@@ -422,7 +459,7 @@ for tk in tokens:
             assert sum(widths) == COL, (label, sum(widths))
         add_caption_table(blk)
         make_table(hrows, data, widths, left_cols=1, text_cols=(1, 2, 3, 4) if label == "tab:rw" else (),
-                   size=None if wide else 7, margin=None if wide else 30)
+                   size=None if wide else 7, margin=None if wide else 30, grid=(label == "tab:rw"))
         spacer = doc.add_paragraph()
         spacer.paragraph_format.space_after = Pt(2)
         spacer.paragraph_format.space_before = Pt(0)
