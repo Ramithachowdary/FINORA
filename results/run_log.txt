@@ -1,0 +1,11 @@
+seed 0: done in 22s | full F1=0.240 recall=0.696 stateful recall=0.344
+seed 1: done in 25s | full F1=0.280 recall=0.698 stateful recall=0.380
+seed 2: done in 20s | full F1=0.278 recall=0.739 stateful recall=0.370
+seed 3: done in 22s | full F1=0.307 recall=0.691 stateful recall=0.354
+seed 4: done in 20s | full F1=0.240 recall=0.740 stateful recall=0.417
+seed 5: done in 21s | full F1=0.316 recall=0.749 stateful recall=0.394
+seed 6: done in 20s | full F1=0.214 recall=0.694 stateful recall=0.360
+seed 7: done in 20s | full F1=0.242 recall=0.688 stateful recall=0.375
+seed 8: done in 21s | full F1=0.260 recall=0.729 stateful recall=0.376
+seed 9: done in 20s | full F1=0.242 recall=0.663 stateful recall=0.323
+wrote /workspace/finora/results/summary.json

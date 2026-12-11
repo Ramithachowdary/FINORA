@@ -1,0 +1,212 @@
+{
+ "stateful_behaviour - stateful | recall": {
+  "mean_diff": 0.2774133942249913,
+  "std_diff": 0.019129999263311527,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | f1": {
+  "mean_diff": 0.05618497991191378,
+  "std_diff": 0.01735950806040304,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | pr_auc": {
+  "mean_diff": 0.16097597414824477,
+  "std_diff": 0.02563495986141327,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | legit_intervention": {
+  "mean_diff": 0.022542315446442994,
+  "std_diff": 0.004808777294328981,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | attack_value_approved": {
+  "mean_diff": -0.19191415357604485,
+  "std_diff": 0.029963841859832533,
+  "wins": 0,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | matched_recall@0.08": {
+  "mean_diff": 0.15805962194703063,
+  "std_diff": 0.016436904195385318,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_behaviour - stateful | matched_recall@0.10": {
+  "mean_diff": 0.14500498599844644,
+  "std_diff": 0.019791853586889813,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | recall": {
+  "mean_diff": 0.06212821577323493,
+  "std_diff": 0.010276702955242476,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | f1": {
+  "mean_diff": 0.006632985466313313,
+  "std_diff": 0.003815445588833298,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | pr_auc": {
+  "mean_diff": 0.11890729089835819,
+  "std_diff": 0.040841786504791436,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | legit_intervention": {
+  "mean_diff": 0.005742700559968681,
+  "std_diff": 0.0004878160573429026,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | attack_value_approved": {
+  "mean_diff": -0.04210618720199448,
+  "std_diff": 0.006584315747738108,
+  "wins": 0,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | matched_recall@0.08": {
+  "mean_diff": 0.04994966237833737,
+  "std_diff": 0.01376534930777189,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_behaviour | matched_recall@0.10": {
+  "mean_diff": 0.046856699392311275,
+  "std_diff": 0.00915737606431834,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | recall": {
+  "mean_diff": 0.33954160999822625,
+  "std_diff": 0.018162219514683754,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | f1": {
+  "mean_diff": 0.06281796537822708,
+  "std_diff": 0.01621377681094111,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | pr_auc": {
+  "mean_diff": 0.27988326504660294,
+  "std_diff": 0.053519744989845075,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | legit_intervention": {
+  "mean_diff": 0.02828501600641168,
+  "std_diff": 0.004862541325204414,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | attack_value_approved": {
+  "mean_diff": -0.23402034077803932,
+  "std_diff": 0.031254308951132306,
+  "wins": 0,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | matched_recall@0.08": {
+  "mean_diff": 0.20800928432536797,
+  "std_diff": 0.01363943929450063,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful | matched_recall@0.10": {
+  "mean_diff": 0.1918616853907577,
+  "std_diff": 0.017610746107472527,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | recall": {
+  "mean_diff": 0.13754534626857493,
+  "std_diff": 0.01706126221078464,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | f1": {
+  "mean_diff": 0.04583687802604195,
+  "std_diff": 0.0061189771369310345,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | pr_auc": {
+  "mean_diff": 0.03299125043455525,
+  "std_diff": 0.009416055931163132,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | legit_intervention": {
+  "mean_diff": 0.005875048352769871,
+  "std_diff": 0.0005094948951350492,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | attack_value_approved": {
+  "mean_diff": -0.09283468644731888,
+  "std_diff": 0.017975341365708736,
+  "wins": 0,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | matched_recall@0.08": {
+  "mean_diff": 0.0832226518152839,
+  "std_diff": 0.013684825371854645,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "stateful_intent - stateful | matched_recall@0.10": {
+  "mean_diff": 0.07011495501667149,
+  "std_diff": 0.0124843366741905,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | recall": {
+  "mean_diff": 0.20199626372965124,
+  "std_diff": 0.029010726496124344,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | f1": {
+  "mean_diff": 0.01698108735218514,
+  "std_diff": 0.015353738112839816,
+  "wins": 9,
+  "p_wilcoxon": 0.013671875
+ },
+ "full - stateful_intent | pr_auc": {
+  "mean_diff": 0.24689201461204768,
+  "std_diff": 0.045433939639755345,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | legit_intervention": {
+  "mean_diff": 0.022409967653641803,
+  "std_diff": 0.004768286803847969,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | attack_value_approved": {
+  "mean_diff": -0.14118565433072047,
+  "std_diff": 0.027690501291891934,
+  "wins": 0,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | matched_recall@0.08": {
+  "mean_diff": 0.12478663251008411,
+  "std_diff": 0.019623388166921534,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ },
+ "full - stateful_intent | matched_recall@0.10": {
+  "mean_diff": 0.1217467303740862,
+  "std_diff": 0.018067983488261698,
+  "wins": 10,
+  "p_wilcoxon": 0.001953125
+ }
+}

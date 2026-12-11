@@ -1,0 +1,13 @@
+TEAM NO: 17
+REGISTER NO: 212224240130
+TEAM MEMBER NAME: Ramitha Chowdary S, Rithika R
+PROJECT TITLE: FINORA: Evaluating Trajectory-Aware and Intent-Constrained Authorization for Autonomous Agent Payments
+MENTOR(GUIDE) NAME: Dr. Arun Pradeep
+STATUS: ARTICLE PREPARED NOT YET SUBMITTED
+ARTICLE TITLE1: FINORA: Evaluating Trajectory-Aware and Intent-Constrained Authorization for Autonomous Agent Payments
+AUTHORS: Ramitha Chowdary S, Rithika R, Dr. Arun Pradeep, Mr. M. Joel John
+CONFERENCE NAME: Not yet submitted
+CONFERENCE DATE: NA
+SUBMISSION STATUS: Not yet submitted
+ARTICLE DRIVE LINK:
+ARTICLE WRITING QUIZ SCREENSHOT DRIVE LINK:

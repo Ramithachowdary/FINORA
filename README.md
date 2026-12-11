@@ -1,59 +1,71 @@
-## Title of the Project
-Small description about the project like one below
-The integration of a chatbot within a hostel booking system, aimed at streamlining the reservation process for students and improving the overall user experience.
+# FINORA: Evaluating Trajectory-Aware and Intent-Constrained Authorization for Autonomous Agent Payments
 
 ## About
-<!--Detailed Description about the project-->
-Tailored Chatbot for Hostel Booking System is a project designed to integrate a chatbot that leverages advanced natural language processing techniques to understand and respond to user queries to the hostel booking system. Traditional hostel booking processes are often time-consuming and involve manual searches and extensive communication with hostel staff. This project seeks to overcome these challenges by creating an easy-to-use chatbot interface that assists students in addressing inquiries.
+FINORA is a pre-settlement authorization layer for payments made by autonomous AI agents. Before a payment settles, it checks the request against three things: the user's signed mandate and rolling budgets (deterministic rules), the agent's own payment history (a gradient-boosted behavioural risk model), and the user's typed task intent (category, budget, item specification, pinned payee). It returns one of four decisions: **APPROVE**, **STEP-UP**, **QUARANTINE** or **DENY**. Hard policy always wins: the learned score can escalate a decision but can never relax a policy denial.
+
+The project is a research prototype evaluated on a seeded synthetic agent-payment benchmark (seven attack families, chronological splits, two families held out from training, 10 seeds), with an external check of the behavioural model on the public PaySim dataset.
 
 ## Features
-<!--List the features of the project as shown below-->
-- Implements advance neural network method.
-- A framework based application for deployment purpose.
-- High scalability.
-- Less time complexity.
-- A specific scope of Chatbot response model, using json data format.
+- Deterministic mandate checks: validity, per-transaction limit, category scope, blocked payees
+- Stateful rules: 24-hour and 7-day rolling budgets, velocity, repeated near-limit requests, high-value new payees
+- Behavioural risk model (LightGBM by default, XGBoost alternative) on 20 point-in-time history features
+- Typed intent constraints: category, task budget, minimum item specification, pinned payee
+- Severity-max fusion into APPROVE / STEP-UP / QUARANTINE / DENY, with machine-readable reasons
+- FastAPI service (`/health`, `/mandates`, `/authorize`, `/decisions/{agent}`) with a SQLite decision log
+- Reproducible experiment pipeline: four conditions, ablations, matched-cost comparison, paired Wilcoxon tests, latency benchmark
 
 ## Requirements
-<!--List the requirements of the project as shown below-->
-* Operating System: Requires a 64-bit OS (Windows 10 or Ubuntu) for compatibility with deep learning frameworks.
-* Development Environment: Python 3.6 or later is necessary for coding the sign language detection system.
-* Deep Learning Frameworks: TensorFlow for model training, MediaPipe for hand gesture recognition.
-* Image Processing Libraries: OpenCV is essential for efficient image processing and real-time hand gesture recognition.
-* Version Control: Implementation of Git for collaborative development and effective code management.
-* IDE: Use of VSCode as the Integrated Development Environment for coding, debugging, and version control integration.
-* Additional Dependencies: Includes scikit-learn, TensorFlow (versions 2.4.1), TensorFlow GPU, OpenCV, and Mediapipe for deep learning tasks.
+- Python 3.11+
+- Packages in `requirements.txt` (LightGBM, XGBoost, scikit-learn, pandas, NumPy, SciPy, Matplotlib, FastAPI, Uvicorn, Pydantic, pytest, httpx)
+- TeX Live with IEEEtran (only to rebuild the paper)
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cd code && python -m pytest tests -q                 # 11 tests
+python -m experiments.run_experiments                 # 10 seeds -> results/
+python -m experiments.latency_bench
+python -m experiments.paired_tests
+python -m experiments.make_figures                    # -> img/, paper/figures/
+bash ../scripts/get_paysim.sh && python -m experiments.paysim_external   # optional PaySim check
+uvicorn api.app:app --reload                          # API
+```
 
 ## System Architecture
-<!--Embed the system architecture diagram as shown below-->
+![FINORA architecture](img/fig_architecture.png)
 
-![Screenshot 2023-11-25 133637](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/a60c11f3-0a11-47fb-ac89-755d5f45c995)
-
+Each request passes through a point-in-time feature service shared by training and serving. Mandate and budget rules, the behavioural model and the intent checker each produce a decision; fusion takes the most severe one. Settlement is simulated and happens only after APPROVE or a passed step-up.
 
 ## Output
+- `results/summary.json`, `results/summary_conditions.csv` – per-condition metrics (mean ± std over 10 seeds)
+- `results/per_seed/` – raw per-seed results
+- `results/latency_bench.json`, `results/paired_tests.json`, `results/paysim_external.json`
+- `img/fig_per_family.png` – per-family recall; `img/fig_tradeoff.png` – recall vs. legitimate non-approval
+- `paper/main.pdf` (IEEE conference paper), `paper/FINORA_IEEE_Paper.docx`
 
-<!--Embed the Output picture at respective places as shown below as shown below-->
-#### Output1 - Name of the output
-
-![Screenshot 2023-11-25 134037](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/8c2b6b5c-5ed2-4ec4-b18e-5b6625402c16)
-
-#### Output2 - Name of the output
-![Screenshot 2023-11-25 134253](https://github.com/<<yourusername>>/Hand-Gesture-Recognition-System/assets/75235455/5e05c981-05ca-4aaa-aea2-d918dcf25cb7)
-
-Detection Accuracy: 96.7%
-Note: These metrics can be customized based on your actual performance evaluations.
-
+![Per-family recall](img/fig_per_family.png)
+![Trade-off](img/fig_tradeoff.png)
 
 ## Results and Impact
-<!--Give the results and impact as shown below-->
-The Sign Language Detection System enhances accessibility for individuals with hearing and speech impairments, providing a valuable tool for inclusive communication. The project's integration of computer vision and deep learning showcases its potential for intuitive and interactive human-computer interaction.
+Test period, 10 seeds (mean):
 
-This project serves as a foundation for future developments in assistive technologies and contributes to creating a more inclusive and accessible digital environment.
+| Condition | Recall | PR-AUC | Attack value approved | Legit denied | Legit to review |
+|---|---|---|---|---|---|
+| C1 Static rules | 3.3% | 0.047 | 93.5% | 0.0% | 0.0% |
+| C2 Stateful rules | 36.9% | 0.054 | 56.7% | 4.1% | 0.7% |
+| C3 C2 + behaviour | 64.7% | 0.215 | 37.5% | 4.1% | 3.0% |
+| C4 C3 + intent (FINORA) | 70.9% | 0.334 | 33.3% | 4.1% | 3.5% |
+
+- At an equal 8% rate of legitimate requests not approved, recall was 50.8% (C2), 66.6% (C3) and 71.6% (C4); each gain held in 10/10 seeds (Wilcoxon p = 0.002).
+- A model-only variant approved 10.5 of 22.2 hard-policy violations per test period; C3/C4 approved none.
+- p95 decision latency: 0.087 ms (C2), 0.167 ms (C4), in-process.
+- PaySim (external, behaviour model only): PR-AUC 0.384 vs. 0.105 for tuned rules; recall 45.8% at 1% FPR.
+- Limitations: the main benchmark is synthetic; PaySim has no agent, mandate or intent fields; held-out slow drift reached only 21.5% recall.
 
 ## Articles published / References
-1. N. S. Gupta, S. K. Rout, S. Barik, R. R. Kalangi, and B. Swampa, “Enhancing Heart Disease Prediction Accuracy Through Hybrid Machine Learning Methods ”, EAI Endorsed Trans IoT, vol. 10, Mar. 2024.
-2. A. A. BIN ZAINUDDIN, “Enhancing IoT Security: A Synergy of Machine Learning, Artificial Intelligence, and Blockchain”, Data Science Insights, vol. 2, no. 1, Feb. 2024.
+1. Ramitha Chowdary S, Rithika R, Arun Pradeep, M. Joel John, "FINORA: Evaluating Trajectory-Aware and Intent-Constrained Authorization for Autonomous Agent Payments," article prepared, not yet submitted.
+2. E. A. Lopez-Rojas, A. Elmir, S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," EMSS 2016, pp. 249–255.
+3. G. Ke et al., "LightGBM: A highly efficient gradient boosting decision tree," NIPS 2017.
+4. T. Chen, C. Guestrin, "XGBoost: A scalable tree boosting system," KDD 2016.
 
-
-
-
+The full reference list is in `paper/main.tex`.

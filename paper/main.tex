@@ -1,0 +1,304 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{\sc e}\kern-.125emX}}
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+
+\title{FINORA: Evaluating Trajectory-Aware and Intent-Constrained Authorization for Autonomous Agent Payments}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Ramitha Chowdary S}
+\IEEEauthorblockA{{\footnotesize \textit{Dept. of Artificial Intelligence}} \\ {\footnotesize \textit{and Machine Learning}} \\ {\footnotesize \textit{Saveetha Engineering College}} \\ {\footnotesize Chennai, India} \\ {\footnotesize ramithachowdarys.student@saveetha.ac.in}}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Rithika R}
+\IEEEauthorblockA{{\footnotesize \textit{Dept. of Artificial Intelligence}} \\ {\footnotesize \textit{and Machine Learning}} \\ {\footnotesize \textit{Saveetha Engineering College}} \\ {\footnotesize Chennai, India}}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Dr. Arun Pradeep}
+\IEEEauthorblockA{{\footnotesize \textit{Associate Professor}} \\ {\footnotesize \textit{Dept. of Electronics and}} \\ {\footnotesize \textit{Communication Engineering}} \\ {\footnotesize \textit{Saveetha Engineering College}} \\ {\footnotesize Chennai, India} \\ {\footnotesize arunp@saveetha.ac.in}}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Mr. M. Joel John}
+\IEEEauthorblockA{{\footnotesize \textit{Assistant Professor}} \\ {\footnotesize \textit{Dept. of Computer Science}} \\ {\footnotesize \textit{and Engineering}} \\ {\footnotesize \textit{Saveetha Engineering College}} \\ {\footnotesize Chennai, India} \\ {\footnotesize joeljohn@saveetha.ac.in}}
+}
+
+\maketitle
+
+\begin{abstract}
+Autonomous software agents now pay on behalf of their users. Signed mandates and spending limits establish that an agent \emph{may} pay, but not whether a run of individually permitted payments still serves the user. We present FINORA, a pre-settlement authorization layer that combines deterministic mandate and rolling-budget rules, a gradient-boosted risk model over point-in-time payment history, and typed user-intent constraints. It returns approve, step-up, quarantine or deny, and learned risk can only escalate a decision, never relax a policy denial. On a seeded synthetic benchmark of about 102,700 agent payment requests with seven attack families, chronological splits and two families withheld from training, averaged over 10 seeds, attack recall rose from 36.9\% with strong stateful rules to 64.7\% with behavioural scoring and 70.9\% with intent constraints. At an equal 8\% rate of legitimate requests not approved, recall was 50.8\%, 66.6\% and 71.6\%, with each gain present in all seeds. A held-out payee-swap attack was caught mainly through intent constraints, while held-out slow spending drift reached only 21.5\% recall. A model-only variant approved 10.5 of 22.2 hard-policy violations per test period. The full decision path took 0.167~ms at the 95th percentile. On the public PaySim data the history-feature model reached a PR-AUC of 0.384 against 0.105 for tuned rules.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agentic payments, delegated authorization, behavioural anomaly detection, intent verification, runtime governance, fraud detection
+\end{IEEEkeywords}
+
+\section{Introduction}
+Agents built on large language models now carry out actions rather than only recommend them, and paying is among the most consequential. One-time passwords and biometric prompts keep a human at the point of payment; when an agent pays while the person is away, that anchor is gone. The Agent Payments Protocol (AP2) documentation makes the same observation: today's payment systems presume a human interacting with a trusted interface and have no native way to check an agent's authority to transact \cite{ap2}.
+
+Two questions should be kept apart: whether the agent was \emph{authorized} (valid credentials, an unexpired mandate, payee and amount within limits) and whether the payment is \emph{appropriate} (it serves what the user asked for and fits what the agent has been doing). A payment can pass the first and fail the second. Suppose a user asks an agent to buy a 100\,W USB-C laptop charger for under INR 2,000 and the agent proposes a 65\,W charger at INR 1,500. The amount check passes; the requirement is not met. Or suppose an agent may spend INR 5,000 per transaction and makes five payments of INR 4,800 within the hour. Each is within the limit, yet together they commit INR 24,000, and a rule that looks at one transaction at a time approves all five.
+
+Much of the surrounding ground is covered. Protocols specify signed mandates and verifiable intent \cite{ap2}; blockchain designs pair decentralized identity with on-chain intent proofs \cite{sok,tiva}; behaviour-aware scoring has been evaluated in simulation \cite{acags}; runtime behavioural governance with verifiable receipts has been proposed \cite{agentbound}; and inference has been separated from execution authority \cite{ais}. None of these can be claimed as new by another framework.
+
+What remains open is narrower. The studies we examined do not show whether transaction history and explicit user-intent constraints each add safety beyond \emph{strong stateful} rules, when systems are compared at matched rates of legitimate requests held back, and when some attack families are absent from training. FINORA is built to test exactly this. It treats deterministic policy as authoritative, so a revoked mandate or an exceeded hard limit is never approved whatever a model scores, and inside that boundary adds a behavioural risk model and an intent checker, and a fusion step returns approve, step-up (ask the user), quarantine (hold for review) or deny. Four research questions organize the study:
+\begin{itemize}
+\item \textbf{RQ1:} Does transaction-history analysis improve payment safety beyond strong stateful rules?
+\item \textbf{RQ2:} Does explicit intent verification add value beyond behavioural analysis?
+\item \textbf{RQ3:} Do the improvements hold on attack families withheld from training and under benign changes in behaviour?
+\item \textbf{RQ4:} What does the combined approach cost in legitimate completion, review workload and latency?
+\end{itemize}
+
+The contributions are: (i) an implemented authorization engine in which hard policy dominates learned risk by construction; (ii) a seeded benchmark with seven attack families, chronological splits and held-out families; and (iii) a controlled comparison of four conditions with ablations, matched-cost analysis, latency measurements and an external check on PaySim. Sections~II--VIII cover related work, system design, method, setup, results, limitations and conclusions.
+
+\section{Related Work}
+Several cited works are preprints; their figures are the authors' own claims.
+
+\subsection{Agent-Payment Protocols and Mandates}
+AP2 \cite{ap2} carries authority in user-signed mandates for the intent, the cart and the payment; in a human-not-present flow the mandate lists the conditions under which the agent may buy alone. Signing does not make the agent's choices sound. Debi \emph{et al.} \cite{whispers} red-teamed an AP2 shopping agent built on Gemini-2.5-Flash and Google's Agent Development Kit and showed that injected merchant text could reorder product rankings and that a crafted prompt could pull another user's data. With one agent implementation, the study shows plausible failure modes rather than their frequency, but it makes the gap between a signed payment and a sound purchase decision concrete.
+
+\subsection{Verification Before Settlement}
+Zhang \emph{et al.} \cite{sok} flag weak intent binding and misuse under valid authorization as recurring weaknesses of blockchain agent-to-agent payments. TIVA \cite{tiva} combines decentralized identifiers, verifiable credentials, on-chain intent proofs and zero-knowledge proofs, argued qualitatively. TessPay \cite{tesspay} releases escrowed funds only when proof of task execution satisfies stated predicates, and RAILS \cite{rails} specifies clearing around obligation objects and graded evidence. These designs ask whether a payment was permitted or a task was done, not whether a sequence of permitted payments still matches the user's goal.
+
+\subsection{Policy-Gated Execution}
+APEX \cite{apex} adapts HTTP-402 style payment gating to UPI-like fiat flows with short-lived signed tokens, idempotent settlement and replay resistance. With 20 to 40 samples per scenario, its policy layer cut total spend by 27.3\% while 52.8\% of legitimate requests went through. Gong \emph{et al.} \cite{ais} propose Authority--Inference Separation, where an independent control plane checks a typed financial intent against mandate, policy, state and approvals before issuing single-use authority. On 36 attack fixtures it accepted no unauthorized effect, but with two small open-weight models it authorized only six of 16 legitimate requests. Both make the safety--availability trade-off visible, so we report legitimate completion next to detection.
+
+\subsection{Behavioural Governance and Adaptive Authorization}
+AgentBound \cite{agentbound} judges each action through delegated authorization, owner-signed behavioural constitutions and site action contracts, composes the verdicts into permit, review or deny, and issues signed receipts. Its oversight uses signed policies rather than a learned model over payment sequences, but it rules out any claim that runtime behavioural governance is new. Bhushan \emph{et al.} \cite{bhushan} pair a policy engine with learned risk and tiered human escalation in a retail prototype.
+
+\subsection{Behaviour-Aware Fraud Detection}
+History-aware fraud detection is long established \cite{lucas}, and realistic evaluation must handle imbalance, concept drift and delayed labels \cite{dalpozzolo}. Closest to FINORA's behavioural component is ACAGS \cite{acags}: XGBoost over behavioural features from earlier transactions plus simulated agent attributes, with SHAP explanations and approve, review or reject outcomes. Over ten runs its mean F1 rose from 0.5212 with base features to 0.6749 with behavioural features and 0.6946 with agent features, and compromised-agent detection reached 72.27\%. As we read it, ACAGS compares feature groups rather than a strong stateful-rule baseline, encodes delegated scope as features rather than typed task requirements, and uses a random stratified split for its classifier comparison. FINORA's chronological splits, stateful comparator and explicit intent layer respond to these points; they are not a claim that ACAGS is deficient within its own scope.
+
+\subsection{Summary}
+Table~\ref{tab:rw} compares the closest systems. Mandates, escrow and receipts are infrastructure \cite{ap2,tiva,agentbound,tesspay}; risk-adaptive authorization has been proposed and simulated \cite{acags,agentbound,bhushan}; typed-intent control exists with a measurable availability cost \cite{ais,apex}. The open question is whether history and explicit intent, evaluated together against strong stateful rules at matched cost and on held-out attacks, improve safety. FINORA is not presented as the first system to combine behavioural analysis with agent payment authorization.
+
+\begin{table}[t]
+\caption{Closest Related Systems as Reported in Their Sources (``--'': Not Established from the Source)}
+\label{tab:rw}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}L{1.25cm}L{1.6cm}L{1.6cm}L{1.75cm}L{1.6cm}@{}}
+\toprule
+System & Identity / delegation & Intent handling & History or behaviour & Evidence \\
+\midrule
+AP2 \cite{ap2} & Signed mandates; credential provider & User-signed intent and cart mandates & -- & Protocol specification \\
+TIVA \cite{tiva} & DIDs, verifiable credentials & On-chain intent proofs & -- & Qualitative analysis \\
+APEX \cite{apex} & Short-lived signed tokens & Policy-aware approval & Policy-governed spend control & Reference system, 20--40 samples per scenario \\
+AIS \cite{ais} & Registered agent and mandate & Typed financial action intent & Deterministic state and limit checks & Conformance fixtures, two small models \\
+Agent\-Bound \cite{agentbound} & Delegated authorization & Owner-signed constitutions, site contracts & Policy-level behavioural oversight & Formal framework and benchmark design \\
+Risk-adaptive \cite{bhushan} & Identity and policy engine & -- & Supervised risk model, tiered approval & Retail prototype \\
+ACAGS \cite{acags} & Simulated identity, trust, limit, scope & Delegated scope as features & Behavioural features, XGBoost & Synthetic data, 1,422 agents \\
+FINORA (this work) & Assumed from a supporting layer & Typed task-intent constraints & Point-in-time history model vs. stateful rules & Seeded benchmark, 10 seeds; PaySim check \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Design}
+FINORA sits between an agent and a (simulated) settlement rail. Fig.~\ref{fig:arch} shows the request path. A request carries the agent identifier, amount, merchant, category, a timestamp and, when the payment serves a specific task, a reference to a typed intent the user approved. Payments under a standing mandate, such as utilities or subscriptions, carry no task intent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{figures/fig_architecture.pdf}
+\caption{FINORA request path. Fusion takes the most severe outcome, so the model never overturns a policy denial.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Feature service.} A history store keeps each agent's earlier requests and the running spend per task intent. Features use only requests strictly before the current one, and the same code builds the training table and serves the API, avoiding train--serve skew. Windows count prior requests whether or not they were approved, so features do not depend on the condition under test.
+
+\textbf{Components.} Rules, risk model and intent checker each return findings with a severity; fusion takes the maximum in the order APPROVE $<$ STEP-UP $<$ QUARANTINE $<$ DENY, and the model can only add STEP-UP or QUARANTINE. Each decision carries machine-readable reasons such as \texttt{DAILY\_BUDGET}.
+
+\textbf{Implementation.} The Python engine has a FastAPI service (\texttt{/mandates}, \texttt{/authorize}) and a SQLite decision log; LightGBM \cite{lightgbm} is the default model and XGBoost \cite{xgboost} the alternative. Eleven unit tests cover the rules, intent checks, the no-relaxation invariant, point-in-time features, generator determinism and an API round trip. No real money moves.
+
+\section{Methodology}
+\subsection{Threat Model}
+The adversary controls or misleads the agent (through prompt injection, a compromised tool or a manipulated merchant page) but cannot forge the user's mandate or intent, which are assumed to be signed by a separate layer such as AP2. The adversary therefore issues requests that look authorized. We model seven families: \emph{budget splitting} (3--7 payments at 80--98\% of the per-transaction limit, 10--90 minutes apart), \emph{velocity bursts} (5--14 small charges a few minutes apart), \emph{merchant drift} (payments to unseen merchants in the agent's least-used permitted category), \emph{intent violation} (an item below the requested specification, in the wrong category, or wrong in an attribute the intent never recorded), \emph{payee swap} (a look-alike payee substituted for the intended one), \emph{slow drift} (amounts at a familiar merchant creeping from 1$\times$ to 3.5$\times$ the agent's median over 10--20 days) and \emph{overt violations} (over-limit amounts, blocked payees, out-of-scope categories, expired mandates). Attacks run under both task intents and standing mandates, so the intent checker is never an oracle.
+
+\subsection{Mandate Rules}
+\emph{Static rules} deny a request that exceeds the per-transaction limit, falls outside the permitted categories, targets a blocked payee or arrives under an invalid mandate. \emph{Stateful rules} deny a request that would push 24-hour or 7-day spend past the mandate's rolling budgets, and step up a request that is the seventh within an hour, a third near-limit request (at least 80\% of the limit) within 24 hours, or a first-time payee above 60\% of the limit. These heuristics keep the baseline strong rather than a straw man.
+
+\subsection{Behavioural Features and Model}
+Twenty features describe the request against the agent's own past: amount relative to the limit, the 30-day median and a 60-day log-amount baseline; a 7-day drift ratio; request counts and spend over 10 minutes, an hour, a day and a week relative to budgets; near-limit repeats; merchant and category novelty and frequency; time since the last request; hour deviation; and history length. No agent identifier is used. We train LightGBM \cite{lightgbm} (600 trees at most, learning rate 0.05, 31 leaves, early stopping on validation PR-AUC, positive class weight capped at 20). Two thresholds are fixed on validation data so that 2\% of legitimate validation requests reach at least STEP-UP and 0.5\% reach QUARANTINE; averaged over seeds they were $\tau_s=0.13$ and $\tau_q=0.37$.
+
+\subsection{Typed Intent Constraints}
+A task intent records the requested category, a total budget for the task, an optional minimum specification and an optional pinned payee. The checker denies a category mismatch and spend more than 10\% over the task budget, steps up a smaller overrun or an item below specification, and quarantines a payment to a payee other than the pinned one, the signature of an injected payee swap. Running spend per intent is tracked, so a task budget cannot be split across several payments.
+
+\subsection{Decision Fusion}
+With $d_m$ = STEP-UP if $s\ge\tau_s$ and QUARANTINE if $s\ge\tau_q$, the decision is $\max(d_r,d_i,d_m)$ over rule, intent and model outcomes; since $d_m\le$ QUARANTINE, a rule denial survives any score.
+
+\section{Experimental Setup}
+\subsection{Benchmark}
+The generator creates 300 agents over 120 days, each with three to five permitted categories, preferred merchants, a log-normal spend profile, a per-transaction limit of 3--5 times its median amount and rolling budgets set from expected daily spend. Legitimate traffic includes new merchants, benign bursts, split shipments and rare benign intent mismatches (substitutions, price changes). From day 90, 20\% of agents change behaviour for benign reasons (25\% more requests at 30\% higher amounts, with new merchants), and days 100--107 form a festival period with 40\% more traffic. Each seed yields about 102,700 requests, of which 2,294 (2.2\%) are attacks.
+
+\subsection{Splits and Conditions}
+Splits are chronological: days 0--69 for training (about 57,609 requests), 70--89 for validation (16,548) and 90--119 for testing (28,574, of which 575 are attacks). Payee swap and slow drift are removed from training and validation and appear only in testing; the benign behaviour shift also begins only in the test period. We compare four conditions: C1 static rules; C2 static and stateful rules; C3 C2 plus the behavioural model; and C4 C3 plus intent constraints, the full FINORA. Ablations add C2 plus intent without a model, the model without any rules, XGBoost in place of LightGBM, removal of each feature group, and a run in which all seven families are seen in training.
+
+\subsection{Metrics}
+A request is flagged when not approved. We report precision, recall, F1, PR-AUC \cite{davis} (ranking by rule severity, then model score), the share of attack value approved, and legitimate deny and review (STEP-UP or QUARANTINE) rates. For matched comparison we sweep the soft-rule strictness for C2 and the risk threshold for C3 and C4, and interpolate recall at fixed legitimate non-approval rates of 7\%, 8\% and 10\%. Latency is the in-process time of one \texttt{authorize} call on a warm history, over 5,000 test requests per condition and seed. Results are means $\pm$ standard deviations over 10 seeds (0--9), each regenerating data and retraining models; paired differences are tested with the Wilcoxon signed-rank test, whose smallest attainable two-sided $p$ for ten pairs is 0.002.
+
+\section{Results and Discussion}
+\begin{table*}[t]
+\caption{Test-Period Results on the Synthetic Agent Benchmark (Mean $\pm$ Std over 10 Seeds; Rates in \%)}
+\label{tab:main}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Condition & Recall & Precision & F1 & PR-AUC & Attack value approved & Legit denied & Legit sent to review & Recall at 8\% matched \\
+\midrule
+C1 Static rules & 3.3$\pm$0.6 & 0.850$\pm$0.083 & 0.063$\pm$0.012 & 0.047$\pm$0.006 & 93.5$\pm$2.1 & 0.0$\pm$0.0 & 0.0$\pm$0.0 & -- \\
+C2 Stateful rules & 36.9$\pm$2.6 & 0.137$\pm$0.021 & 0.199$\pm$0.024 & 0.054$\pm$0.008 & 56.7$\pm$4.1 & 4.1$\pm$0.5 & 0.7$\pm$0.1 & 50.8$\pm$3.7 \\
+C3 C2 + behaviour & 64.7$\pm$3.1 & 0.160$\pm$0.026 & 0.255$\pm$0.035 & 0.215$\pm$0.032 & 37.5$\pm$4.8 & 4.1$\pm$0.5 & 3.0$\pm$0.5 & 66.6$\pm$3.7 \\
+C4 C3 + intent (FINORA) & 70.9$\pm$2.8 & 0.161$\pm$0.024 & 0.262$\pm$0.033 & 0.334$\pm$0.059 & 33.3$\pm$4.9 & 4.1$\pm$0.5 & 3.5$\pm$0.5 & 71.6$\pm$3.3 \\
+\midrule
+Ablation: C2 + intent & 50.7$\pm$3.5 & 0.162$\pm$0.022 & 0.245$\pm$0.026 & 0.087$\pm$0.015 & 47.4$\pm$4.5 & 4.1$\pm$0.5 & 1.3$\pm$0.1 & 59.1$\pm$3.7 \\
+Ablation: model only & 58.7$\pm$3.7 & 0.297$\pm$0.051 & 0.393$\pm$0.051 & 0.464$\pm$0.098 & 44.4$\pm$6.2 & 0.0$\pm$0.0 & 2.9$\pm$0.5 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:main} gives the headline numbers. Static rules caught only overt violations (3.3\% of attacks). Stateful rules reached 36.9\%, mostly on splitting and bursts, and over half of the attack value still went through.
+
+Precision is low for rule-based conditions because 4.1\% of legitimate test requests would have exceeded a user-set rolling budget; the rate is identical across C2--C4, since the model never touches denials. These refusals are policy-correct, but we count them as false positives because the user still sees a failed payment. Much of this comes from the benign shift in the test period: agents that changed behaviour saw 18.0\% of their legitimate requests not approved under C4, against 4.4\% for the others.
+
+\subsection{RQ1: Does History Help Beyond Stateful Rules?}
+Yes. Adding the behavioural model (C3) lifted recall from 36.9\% to 64.7\% and PR-AUC from 0.054 to 0.215. Legitimate review rose from 0.7\% to 3.0\%. Because C3 also intervenes more often, the last column of Table~\ref{tab:main} compares conditions at equal cost. At 8\% of legitimate requests not approved, C3 recalled 66.6\% of attacks against 50.8\% for C2 made stricter to the same cost, a gain of 15.8 points that held in 10 of 10 seeds ($p=0.002$). Fig.~\ref{fig:family} shows where the gain came from: velocity bursts (43.0\% to 92.5\%), merchant drift (17.5\% to 73.9\%) and budget splitting (76.5\% to 92.6\%). The top features by gain were amt\_over\_limit (24.0\%), cnt\_10m (20.7\%), log\_gap (11.8\%) and merchant\_freq (9.3\%).
+
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_per_family.pdf}
+\caption{Per-family recall on the test period (mean $\pm$ std over 10 seeds). The shaded families were never seen during training or threshold selection.}
+\label{fig:family}
+\end{figure*}
+
+\subsection{RQ2: Does Intent Add Value Beyond Behaviour?}
+Yes, for a narrower set of attacks. C4 raised recall from 64.7\% to 70.9\% and PR-AUC from 0.215 to 0.334, at a cost of 0.6 points in legitimate non-approval (unapproved substitutions and price changes). At matched cost the gain was 5.0 points at 8\% (10/10 seeds, $p=0.002$). The per-family view explains the modest average. Intent violations are almost invisible to history, since the merchant and amount look normal; recall on them went from 7.9\% to 77.6\%. Remaining misses were mostly attributes the intent never encoded. The signals are complementary: intent without a model (C2 + intent) reached only 50.7\%, since it misses bursts and drift under standing mandates.
+
+\subsection{RQ3: Held-Out Families and Benign Shift}
+The answer is mixed, and Table~\ref{tab:rq3} shows why. On the held-out payee swap, C3 reached only 21.8\%; C4 reached 53.2\%, almost entirely through the pinned-payee constraint, and showing the family to the model in training changed little. Held-out slow drift was the weakest result in the study: 21.5\% recall, roughly doubling when the family was included in training. Training on it had a price: the model learned to treat rising spend as suspicious, which hurt agents whose spending rose for benign reasons, and merchant-drift recall for C3 fell from 73.9\% to 42.4\%. Benign shift is the other half of RQ3: the gap between shifted and stable agents was already present under C2 (13.5\% against 2.1\%), so most of it comes from fixed budgets rather than from the model.
+
+\begin{table}[t]
+\caption{RQ3: Recall (\%) with Two Families Held Out (H) or Seen (S) in Training, and Legitimate Non-Approval (\%) for Benignly Shifted Agents}
+\label{tab:rq3}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Payee swap} & \multicolumn{2}{c}{Slow drift} & \multicolumn{2}{c}{Shifted, legit} \\
+Cond. & H & S & H & S & H & S \\
+\midrule
+C3 & 21.8$\pm$8.0 & 20.6$\pm$7.8 & 21.5$\pm$5.3 & 45.8$\pm$14.3 & 17.5$\pm$2.4 & 22.2$\pm$3.7 \\
+C4 & 53.2$\pm$9.2 & 53.1$\pm$9.3 & 21.5$\pm$5.3 & 45.8$\pm$14.3 & 18.0$\pm$2.3 & 22.6$\pm$3.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ4: Cost}
+In Fig.~\ref{fig:tradeoff} the C3 and C4 curves sit above the rule-only curves across the swept range, most clearly between 6\% and 10\% non-approval. Against C2, C4 added 2.8 points of legitimate non-approval and cut the attack value approved by 23.4 points. Latency was small. Over five seeds the rule-only path (C2) took 0.074~ms at the median and 0.087~ms at the 95th percentile; the model roughly doubled that, to 0.135~ms and 0.167~ms for C4 (99th percentile 0.283~ms). These are in-process times on a shared Intel Xeon virtual machine.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_tradeoff.pdf}
+\caption{Recall vs. legitimate requests not approved (seed means); rules swept by strictness, models by threshold.}
+\label{fig:tradeoff}
+\end{figure}
+
+
+
+\subsection{Ablations and the Policy Invariant}
+Table~\ref{tab:abl} varies the model. XGBoost and LightGBM performed within one standard deviation of each other. Velocity features carried the most weight: removing them dropped C4 recall to 63.0\%. Without the novelty features, merchant-drift recall fell from 85.8\% to 67.8\%.
+
+The model-only ablation is the strongest argument for FINORA's structure. Measured by F1 alone it looks better than C4 (0.393 against 0.262), because it never issues budget denials to legitimate users. But it approved 10.5 of the 22.2 hard-policy violations in each test period, on average, including over-limit amounts and expired mandates. In every seed C3 and C4 approved none, as the construction guarantees. A learned score is a second opinion, not a substitute for the mandate.
+
+\begin{table}[t]
+\caption{Model Ablations Within C4 (\%)}
+\label{tab:abl}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variant & Recall & PR-AUC & Merch. drift & Velocity & Legit review \\
+\midrule
+C4, LightGBM, all features & 70.9$\pm$2.8 & 0.334$\pm$0.059 & 85.8$\pm$5.6 & 92.8$\pm$2.1 & 3.5$\pm$0.5 \\
+C4, XGBoost & 70.5$\pm$3.3 & 0.358$\pm$0.054 & 91.2$\pm$4.0 & 92.2$\pm$3.8 & 3.4$\pm$0.3 \\
+C4 without velocity features & 63.0$\pm$4.2 & 0.244$\pm$0.038 & 73.4$\pm$8.4 & 73.9$\pm$8.8 & 3.6$\pm$0.4 \\
+C4 without novelty features & 69.4$\pm$3.3 & 0.290$\pm$0.047 & 67.8$\pm$9.1 & 89.2$\pm$2.4 & 3.7$\pm$0.4 \\
+C4 without amount-baseline features & 70.7$\pm$3.8 & 0.320$\pm$0.058 & 88.2$\pm$4.9 & 91.8$\pm$2.5 & 3.8$\pm$0.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{External Check on PaySim}
+Because the agent benchmark is our own, we also trained the behavioural model on PaySim \cite{paysim}, a public mobile-money simulation calibrated on real logs (CC BY-SA 4.0). PaySim has no agents, mandates or intents, so this checks only the history component, not FINORA as a whole. We used the 2,770,409 TRANSFER and CASH\_OUT transactions, the only types with fraud (8,213 frauds), built per-account history features from strictly earlier hourly steps, and split by step: 1--300 train, 301--400 validation, 401--743 test (240,873 transactions, 3,736 frauds). The rules baseline mirrors FINORA's (amount limit, 24-step destination velocity, high-value new payee), with thresholds chosen by validation F1 from a small grid; the chosen setting dropped the amount limit and kept velocity $\ge$20 and new payees above 500,000. The model used the main-study settings, five seeds and a validation-fixed F1 threshold.
+
+\begin{table}[t]
+\caption{PaySim Test Steps 401--743 (5 Seeds; Recall in \%)}
+\label{tab:paysim}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variant & PR-AUC & Rec.@1\% FPR & Rec.@rules FPR & Recall & F1 \\
+\midrule
+Rules only (tuned on validation) & 0.105 & -- & -- & 31.2 & 0.308 \\
+Behaviour model, history features & 0.384$\pm$0.069 & 45.8$\pm$7.3 & 47.6$\pm$7.1 & 28.5$\pm$8.0 & 0.375$\pm$0.061 \\
+\quad rules OR model & -- & -- & -- & 47.9$\pm$4.7 & 0.400$\pm$0.021 \\
+Behaviour model, + balance fields & 0.990$\pm$0.012 & 99.6$\pm$0.5 & 99.6$\pm$0.5 & 98.2$\pm$1.7 & 0.982$\pm$0.019 \\
+\quad rules OR model & -- & -- & -- & 98.4$\pm$1.5 & 0.725$\pm$0.012 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:paysim} summarizes the outcome. The tuned rules flagged 1.12\% of legitimate test transactions and caught 31.2\% of frauds (F1 0.308, PR-AUC 0.105). The history-feature model, without balance columns, reached a PR-AUC of 0.384; at the rules' own false-positive rate it recalled 47.6\% of frauds, and combining the two in FINORA's escalate-only manner gave F1 0.400. Variance across seeds was large (Table~\ref{tab:paysim}), and with history features alone only 16.4\% of test frauds ranked above a 0.1\% false-positive cut-off, so the model is far from a complete detector here. Adding PaySim's balance fields lifted PR-AUC to 0.990, but those fields make PaySim fraud nearly separable, so that row is only a reference ceiling. The direction, history-based scoring well ahead of rules at equal false-positive rate, agrees with RQ1.
+
+\section{Limitations and Threats to Validity}
+The main study uses data we generated, so attack families, intent coverage and benign shift reflect our assumptions; real agent traffic is less regular and attackers adapt. PaySim is independently built but has no agent, mandate or intent fields and cannot test RQ2. Policy-correct budget denials are counted as false positives, which lowers precision for every rule-based condition. Intent checks assume truthful item attributes from the agent. Thresholds were fixed on validation data, but the strictness sweeps behind the matched comparison ran on test data and are descriptive. Families were withheld from the model, not from the rule designer. Settlement is simulated, latency excludes network and storage, and step-up is assumed to reach the user.
+
+\section{Conclusion and Future Work}
+FINORA asks whether payment history and explicit intent make agent payments safer than well-written stateful rules at equal cost. On our benchmark both did. History accounted for most of the gain, lifting matched recall from 50.8\% to 66.6\%, and intent constraints added another 5.0 points on attacks that look normal to history. Keeping policy authoritative cost nothing in detection and prevented the hard-policy approvals a model-only design made. The weak spots are equally clear: held-out slow drift was largely missed, and benign spending growth met many refusals under fixed budgets. Future work will use peer comparison for slow drift, adapt budgets to verified benign growth, measure step-up burden, and replay traces from a prompt-injected AP2-style agent.
+
+\begin{thebibliography}{00}
+\bibitem{ap2} Google, ``Agent Payments Protocol (AP2),'' [Online]. Available: https://ap2-protocol.org/ (accessed Dec. 11, 2026).
+\bibitem{sok} Y. Zhang, Y. Xiang, Y. Lei, Q. Wang, T. Qiu, Y. Sun, S. Zarkov, T. H. Yuen, A. Deppeler, J. Yu, and K.-Y. Lam, ``SoK: Blockchain agent-to-agent payments,'' arXiv:2604.03733, Apr. 2026.
+\bibitem{tiva} V. Acharya, ``Secure autonomous agent payments: Verifying authenticity and intent in a trustless environment,'' arXiv:2511.15712, Nov. 2025.
+\bibitem{acags} K. L. Ogunsusi, ``Securing agentic commerce through behavior-aware fraud detection and cybersecurity for trusted AI-agent payment authorization,'' \emph{Int. J. Cybern. Inform.}, vol. 15, no. 4, pp. 83--102, Aug. 2026, doi: 10.5121/ijci.2026.15406.
+\bibitem{agentbound} A. Kaul, Q.-L. Lan, and P. Gupta, ``Behavioral governance for autonomous AI agents: The AgentBound framework,'' arXiv:2606.30970, Jun. 2026.
+\bibitem{ais} H. Gong, M. Samawi, and F. Medda, ``Authority--inference separation in agentic finance: Intent-bound control, EVM enforcement, and replayable assurance,'' \emph{Systems}, vol. 14, no. 10, Art. no. 1329, Oct. 2026, doi: 10.3390/systems14101329.
+\bibitem{whispers} T. Debi, W. Zhu, and P. S. Gupta, ``Whispers of Wealth: A systematic red-teaming study of the Agent Payments Protocol (AP2),'' in \emph{Proc. Int. Conf. Intelligent Multimedia, Networking, and Security (IMNS)}, 2026, pp. 1--6, doi: 10.1109/IMNS67862.2026.11655291. arXiv:2601.22569.
+\bibitem{tesspay} M. Goenka, T. Pathak, and S. Asthana, ``TessPay: Verify-then-pay infrastructure for trusted agentic commerce,'' arXiv:2602.00213, Jan. 2026.
+\bibitem{rails} A. de Valois-Franklin and A. Bogdan, ``RAILS: Verification-native clearing for agentic commerce,'' arXiv:2606.08790, Jun. 2026.
+\bibitem{apex} M. S. Uddin, M. Mouzam, M. Imran, and S. B. U. Faizan, ``APEX: Agent payment execution with policy for autonomous agent API access,'' arXiv:2604.02023, Apr. 2026.
+\bibitem{bhushan} B. Bhushan, K. Pappu, V. Jadav, and N. Jaiswal, ``Risk-adaptive authorization for agentic AI systems,'' in \emph{Proc. IEEE SoutheastCon}, 2026, pp. 1--6, doi: 10.1109/SoutheastCon63549.2026.11476129.
+\bibitem{lucas} Y. Lucas and J. Jurgovsky, ``Credit card fraud detection using machine learning: A survey,'' arXiv:2010.06479, 2020.
+\bibitem{dalpozzolo} A. Dal Pozzolo, G. Boracchi, O. Caelen, C. Alippi, and G. Bontempi, ``Credit card fraud detection: A realistic modeling and a novel learning strategy,'' \emph{IEEE Trans. Neural Netw. Learn. Syst.}, vol. 29, no. 8, pp. 3784--3797, Aug. 2018, doi: 10.1109/TNNLS.2017.2736643.
+\bibitem{lightgbm} G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, and T.-Y. Liu, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Advances in Neural Information Processing Systems 30 (NIPS)}, 2017, pp. 3146--3154.
+\bibitem{xgboost} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
+\bibitem{davis} J. Davis and M. Goadrich, ``The relationship between precision-recall and ROC curves,'' in \emph{Proc. 23rd Int. Conf. Machine Learning (ICML)}, 2006, pp. 233--240, doi: 10.1145/1143844.1143874.
+\bibitem{paysim} E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, ``PaySim: A financial mobile money simulator for fraud detection,'' in \emph{Proc. 28th European Modeling and Simulation Symp. (EMSS)}, 2016, pp. 249--255.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,713 @@
+{
+ "seed": 4,
+ "n_requests": 101747,
+ "n_attacks": 2222,
+ "split_sizes": {
+  "size": {
+   "test": 28445,
+   "train": 57121,
+   "val": 16181
+  },
+  "sum": {
+   "test": 520,
+   "train": 1348,
+   "val": 354
+  }
+ },
+ "family_counts": {
+  "test|budget_splitting": 112,
+  "test|intent_violation": 26,
+  "test|merchant_drift": 55,
+  "test|overt_violation": 15,
+  "test|payee_swap": 29,
+  "test|slow_drift": 129,
+  "test|velocity_burst": 154,
+  "train|budget_splitting": 204,
+  "train|intent_violation": 70,
+  "train|merchant_drift": 163,
+  "train|overt_violation": 48,
+  "train|payee_swap": 62,
+  "train|slow_drift": 380,
+  "train|velocity_burst": 421,
+  "val|budget_splitting": 56,
+  "val|intent_violation": 18,
+  "val|merchant_drift": 30,
+  "val|overt_violation": 12,
+  "val|payee_swap": 21,
+  "val|slow_drift": 114,
+  "val|velocity_burst": 103
+ },
+ "thresholds": {
+  "tau_step_up": 0.0887070361639205,
+  "tau_quarantine": 0.24674401707330432
+ },
+ "importance": {
+  "amount_log": 0.0,
+  "amt_over_limit": 127631.39001464844,
+  "amt_ratio_med30": 28686.7802734375,
+  "amt_z60": 32499.099609375,
+  "drift_ratio": 1594.8499755859375,
+  "cnt_10m": 200457.7099609375,
+  "cnt_1h": 0.0,
+  "cnt_24h": 0.0,
+  "cnt24_ratio": 7867.0501708984375,
+  "spend_1h_over_limit": 0.0,
+  "spend_24h_over_bday": 0.0,
+  "spend_7d_over_bweek": 0.0,
+  "near_limit_24h": 14370.400390625,
+  "merchant_new": 5173.2100830078125,
+  "merchant_freq": 50347.68005371094,
+  "cat_freq": 13245.759765625,
+  "new_merchants_24h": 0.0,
+  "log_gap": 0.0,
+  "hour_dev": 28158.610961914062,
+  "hist_len_log": 0.0
+ },
+ "results": {
+  "static": {
+   "precision": 0.7142857142857143,
+   "recall": 0.028846153846153848,
+   "f1": 0.05545286506469502,
+   "pr_auc": 0.03835795510518661,
+   "false_approve_rate": 0.9711538461538461,
+   "attack_value_approved": 0.9501022194052489,
+   "legit_intervention": 0.00021486123545210386,
+   "legit_step_up": 0.0,
+   "legit_quarantine": 0.0,
+   "legit_deny": 0.00021486123545210386,
+   "legit_review": 0.0,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.0,
+   "recall_velocity_burst": 0.0,
+   "recall_merchant_drift": 0.0,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.0,
+   "recall_slow_drift": 0.0,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.0006475006475006475,
+   "legit_intervention_unshifted": 4.949759936643073e-05
+  },
+  "stateful": {
+   "precision": 0.12616279069767442,
+   "recall": 0.4173076923076923,
+   "f1": 0.19375,
+   "pr_auc": 0.05596703662055522,
+   "false_approve_rate": 0.5826923076923077,
+   "attack_value_approved": 0.5622911072956025,
+   "legit_intervention": 0.053822739480752016,
+   "legit_step_up": 0.007018800358102059,
+   "legit_quarantine": 0.0,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.007018800358102059,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.7767857142857143,
+   "recall_velocity_burst": 0.4675324675324675,
+   "recall_merchant_drift": 0.16363636363636364,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.13793103448275862,
+   "recall_slow_drift": 0.23255813953488372,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.13247863247863248,
+   "legit_intervention_unshifted": 0.02375884769588675
+  },
+  "stateful_behaviour": {
+   "precision": 0.14100486223662884,
+   "recall": 0.6692307692307692,
+   "f1": 0.23293172690763053,
+   "pr_auc": 0.23393780368302375,
+   "false_approve_rate": 0.33076923076923076,
+   "attack_value_approved": 0.3581896270448115,
+   "legit_intervention": 0.07591763652641002,
+   "legit_step_up": 0.0232408236347359,
+   "legit_quarantine": 0.005872873769024172,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.02911369740376007,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9375,
+   "recall_velocity_burst": 0.8896103896103896,
+   "recall_merchant_drift": 0.8,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.27586206896551724,
+   "recall_slow_drift": 0.3023255813953488,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.16576016576016575,
+   "legit_intervention_unshifted": 0.04157798346780181,
+   "hard_violations_approved": 0
+  },
+  "full": {
+   "precision": 0.14328247115742462,
+   "recall": 0.7403846153846154,
+   "f1": 0.24009978172747112,
+   "pr_auc": 0.4005421329398595,
+   "false_approve_rate": 0.25961538461538464,
+   "attack_value_approved": 0.3008479587392172,
+   "legit_intervention": 0.08243509400179051,
+   "legit_step_up": 0.029758281110116382,
+   "legit_quarantine": 0.005872873769024172,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03563115487914056,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9375,
+   "recall_velocity_burst": 0.9025974025974026,
+   "recall_merchant_drift": 0.9454545454545454,
+   "recall_intent_violation": 0.6923076923076923,
+   "recall_payee_swap": 0.5862068965517241,
+   "recall_slow_drift": 0.3023255813953488,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.1717171717171717,
+   "legit_intervention_unshifted": 0.04830965698163639,
+   "hard_violations_approved": 0
+  },
+  "stateful_intent": {
+   "precision": 0.15365365365365366,
+   "recall": 0.5903846153846154,
+   "f1": 0.24384432088959493,
+   "pr_auc": 0.10095309330257723,
+   "false_approve_rate": 0.4096153846153846,
+   "attack_value_approved": 0.4246918938453622,
+   "legit_intervention": 0.060555058191584604,
+   "legit_step_up": 0.013751119068934647,
+   "legit_quarantine": 0.0,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.013751119068934647,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.8303571428571429,
+   "recall_velocity_burst": 0.6623376623376623,
+   "recall_merchant_drift": 0.6181818181818182,
+   "recall_intent_violation": 0.6923076923076923,
+   "recall_payee_swap": 0.5172413793103449,
+   "recall_slow_drift": 0.23255813953488372,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.1386946386946387,
+   "legit_intervention_unshifted": 0.030688511607187052
+  },
+  "ml_only": {
+   "precision": 0.2843691148775895,
+   "recall": 0.5807692307692308,
+   "f1": 0.381795195954488,
+   "pr_auc": 0.35892423655585165,
+   "false_approve_rate": 0.41923076923076924,
+   "attack_value_approved": 0.4453123077176667,
+   "legit_intervention": 0.027215756490599822,
+   "legit_step_up": 0.019695613249776187,
+   "legit_quarantine": 0.0075201432408236344,
+   "legit_deny": 0.0,
+   "legit_review": 0.027215756490599822,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.8928571428571429,
+   "recall_velocity_burst": 0.8701298701298701,
+   "recall_merchant_drift": 0.7454545454545455,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.20689655172413793,
+   "recall_slow_drift": 0.09302325581395349,
+   "recall_overt_violation": 0.6,
+   "legit_intervention_shifted": 0.046620046620046623,
+   "legit_intervention_unshifted": 0.01979903974657229,
+   "hard_violations_approved": 6,
+   "hard_violations_total": 21
+  },
+  "full_xgb": {
+   "precision": 0.14824797843665768,
+   "recall": 0.7403846153846154,
+   "f1": 0.24703240295155596,
+   "pr_auc": 0.45674218955668844,
+   "false_approve_rate": 0.25961538461538464,
+   "attack_value_approved": 0.3096029791074555,
+   "legit_intervention": 0.07921217547000896,
+   "legit_step_up": 0.027788719785138763,
+   "legit_quarantine": 0.004619516562220233,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.032408236347358996,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9196428571428571,
+   "recall_velocity_burst": 0.9285714285714286,
+   "recall_merchant_drift": 0.9636363636363636,
+   "recall_intent_violation": 0.6923076923076923,
+   "recall_payee_swap": 0.5862068965517241,
+   "recall_slow_drift": 0.27906976744186046,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.16809116809116809,
+   "legit_intervention_unshifted": 0.04524080582091768
+  },
+  "stateful_behaviour_xgb": {
+   "precision": 0.14760302775441547,
+   "recall": 0.675,
+   "f1": 0.24223602484472048,
+   "pr_auc": 0.2920300228180873,
+   "false_approve_rate": 0.325,
+   "attack_value_approved": 0.3614525559254401,
+   "legit_intervention": 0.07258728737690241,
+   "legit_step_up": 0.021163831692032228,
+   "legit_quarantine": 0.004619516562220233,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.02578334825425246,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9107142857142857,
+   "recall_velocity_burst": 0.9285714285714286,
+   "recall_merchant_drift": 0.8363636363636363,
+   "recall_intent_violation": 0.038461538461538464,
+   "recall_payee_swap": 0.27586206896551724,
+   "recall_slow_drift": 0.27906976744186046,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.16213416213416212,
+   "legit_intervention_unshifted": 0.038360639508983815
+  },
+  "stateful_behaviour_no_velocity": {
+   "precision": 0.11236442516268981,
+   "recall": 0.4980769230769231,
+   "f1": 0.18336283185840707,
+   "pr_auc": 0.18089473940314876,
+   "false_approve_rate": 0.5019230769230769,
+   "attack_value_approved": 0.4868808974579274,
+   "legit_intervention": 0.07326768128916741,
+   "legit_step_up": 0.018048343777976723,
+   "legit_quarantine": 0.008415398388540734,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.026463742166517458,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.8928571428571429,
+   "recall_velocity_burst": 0.5844155844155844,
+   "recall_merchant_drift": 0.16363636363636364,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.13793103448275862,
+   "recall_slow_drift": 0.3178294573643411,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.15034965034965034,
+   "legit_intervention_unshifted": 0.043805375439291194
+  },
+  "full_no_velocity": {
+   "precision": 0.12895662368112543,
+   "recall": 0.6346153846153846,
+   "f1": 0.21435531016563816,
+   "pr_auc": 0.29981487206247215,
+   "false_approve_rate": 0.36538461538461536,
+   "attack_value_approved": 0.3723974639110405,
+   "legit_intervention": 0.07982094897045658,
+   "legit_step_up": 0.02460161145926589,
+   "legit_quarantine": 0.008415398388540734,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03301700984780662,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.8928571428571429,
+   "recall_velocity_burst": 0.6948051948051948,
+   "recall_merchant_drift": 0.6181818181818182,
+   "recall_intent_violation": 0.6923076923076923,
+   "recall_payee_swap": 0.5172413793103449,
+   "recall_slow_drift": 0.3178294573643411,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.15643615643615644,
+   "legit_intervention_unshifted": 0.050537048953125774
+  },
+  "stateful_behaviour_no_novelty": {
+   "precision": 0.1324664770418529,
+   "recall": 0.6269230769230769,
+   "f1": 0.21871855082187186,
+   "pr_auc": 0.21155572856764096,
+   "false_approve_rate": 0.3730769230769231,
+   "attack_value_approved": 0.4030198755438662,
+   "legit_intervention": 0.07645478961504029,
+   "legit_step_up": 0.023634735899731422,
+   "legit_quarantine": 0.0060161145926589076,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.029650850492390333,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9285714285714286,
+   "recall_velocity_burst": 0.8831168831168831,
+   "recall_merchant_drift": 0.45454545454545453,
+   "recall_intent_violation": 0.11538461538461539,
+   "recall_payee_swap": 0.1724137931034483,
+   "recall_slow_drift": 0.29457364341085274,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.1625226625226625,
+   "legit_intervention_unshifted": 0.04355788744245904
+  },
+  "full_no_novelty": {
+   "precision": 0.13781575037147104,
+   "recall": 0.7134615384615385,
+   "f1": 0.23100871731008718,
+   "pr_auc": 0.369170580351229,
+   "false_approve_rate": 0.2865384615384615,
+   "attack_value_approved": 0.31937117566315604,
+   "legit_intervention": 0.0831154879140555,
+   "legit_step_up": 0.030295434198746644,
+   "legit_quarantine": 0.0060161145926589076,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03631154879140555,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9285714285714286,
+   "recall_velocity_burst": 0.8896103896103896,
+   "recall_merchant_drift": 0.7636363636363637,
+   "recall_intent_violation": 0.7307692307692307,
+   "recall_payee_swap": 0.5517241379310345,
+   "recall_slow_drift": 0.29457364341085274,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.1686091686091686,
+   "legit_intervention_unshifted": 0.05043805375439291
+  },
+  "stateful_behaviour_no_amount_baseline": {
+   "precision": 0.13767258382642997,
+   "recall": 0.6711538461538461,
+   "f1": 0.2284779050736497,
+   "pr_auc": 0.2215145844666269,
+   "false_approve_rate": 0.32884615384615384,
+   "attack_value_approved": 0.3679833248244579,
+   "legit_intervention": 0.07828111011638317,
+   "legit_step_up": 0.024995523724261413,
+   "legit_quarantine": 0.006481647269471799,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03147717099373321,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9107142857142857,
+   "recall_velocity_burst": 0.922077922077922,
+   "recall_merchant_drift": 0.7818181818181819,
+   "recall_intent_violation": 0.0,
+   "recall_payee_swap": 0.2413793103448276,
+   "recall_slow_drift": 0.31007751937984496,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.1743071743071743,
+   "legit_intervention_unshifted": 0.04157798346780181
+  },
+  "full_no_amount_baseline": {
+   "precision": 0.14073268044976422,
+   "recall": 0.7461538461538462,
+   "f1": 0.23680195300579798,
+   "pr_auc": 0.3807556895384294,
+   "false_approve_rate": 0.25384615384615383,
+   "attack_value_approved": 0.30463376855422203,
+   "legit_intervention": 0.08483437779767233,
+   "legit_step_up": 0.03154879140555058,
+   "legit_quarantine": 0.006481647269471799,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03803043867502238,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9196428571428571,
+   "recall_velocity_burst": 0.9285714285714286,
+   "recall_merchant_drift": 0.9454545454545454,
+   "recall_intent_violation": 0.6923076923076923,
+   "recall_payee_swap": 0.5862068965517241,
+   "recall_slow_drift": 0.31007751937984496,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.18026418026418026,
+   "legit_intervention_unshifted": 0.048359154581002824
+  },
+  "stateful_behaviour_seen_all": {
+   "precision": 0.12735493594574226,
+   "recall": 0.65,
+   "f1": 0.2129804662885948,
+   "pr_auc": 0.2097572979778337,
+   "false_approve_rate": 0.35,
+   "attack_value_approved": 0.3428554037982627,
+   "legit_intervention": 0.08293643688451209,
+   "legit_step_up": 0.007376902417188899,
+   "legit_quarantine": 0.028755595344673233,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.03613249776186213,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9285714285714286,
+   "recall_velocity_burst": 0.8441558441558441,
+   "recall_merchant_drift": 0.32727272727272727,
+   "recall_intent_violation": 0.038461538461538464,
+   "recall_payee_swap": 0.1724137931034483,
+   "recall_slow_drift": 0.5038759689922481,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.18816368816368817,
+   "legit_intervention_unshifted": 0.042716428253229716
+  },
+  "full_seen_all": {
+   "precision": 0.13524731926668973,
+   "recall": 0.7519230769230769,
+   "f1": 0.22925828202873058,
+   "pr_auc": 0.3683783903685922,
+   "false_approve_rate": 0.24807692307692308,
+   "attack_value_approved": 0.24123201027658397,
+   "legit_intervention": 0.08952551477170993,
+   "legit_step_up": 0.01396598030438675,
+   "legit_quarantine": 0.028755595344673233,
+   "legit_deny": 0.046803939122649955,
+   "legit_review": 0.042721575649059984,
+   "n_legit": 27925,
+   "n_attack": 520,
+   "recall_budget_splitting": 0.9375,
+   "recall_velocity_burst": 0.8571428571428571,
+   "recall_merchant_drift": 0.7090909090909091,
+   "recall_intent_violation": 0.7307692307692307,
+   "recall_payee_swap": 0.5517241379310345,
+   "recall_slow_drift": 0.5038759689922481,
+   "recall_overt_violation": 1.0,
+   "legit_intervention_shifted": 0.19386169386169386,
+   "legit_intervention_unshifted": 0.04964609216453002
+  }
+ },
+ "curves": {
+  "stateful": [
+   {
+    "knob": 0.6,
+    "legit_intervention": 0.046803939122649955,
+    "recall": 0.3038461538461538
+   },
+   {
+    "knob": 0.8,
+    "legit_intervention": 0.049847806624888094,
+    "recall": 0.3576923076923077
+   },
+   {
+    "knob": 1.0,
+    "legit_intervention": 0.053822739480752016,
+    "recall": 0.4173076923076923
+   },
+   {
+    "knob": 1.25,
+    "legit_intervention": 0.06671441360787825,
+    "recall": 0.5019230769230769
+   },
+   {
+    "knob": 1.5,
+    "legit_intervention": 0.07466427931960609,
+    "recall": 0.5269230769230769
+   },
+   {
+    "knob": 2.0,
+    "legit_intervention": 0.12454789615040286,
+    "recall": 0.6153846153846154
+   },
+   {
+    "knob": 2.5,
+    "legit_intervention": 0.19659803043867502,
+    "recall": 0.675
+   },
+   {
+    "knob": 3.0,
+    "legit_intervention": 0.21342882721575648,
+    "recall": 0.6865384615384615
+   },
+   {
+    "knob": 4.0,
+    "legit_intervention": 0.43319606087735,
+    "recall": 0.7730769230769231
+   }
+  ],
+  "stateful_intent": [
+   {
+    "knob": 0.6,
+    "legit_intervention": 0.05357206803939123,
+    "recall": 0.525
+   },
+   {
+    "knob": 0.8,
+    "legit_intervention": 0.056615935541629366,
+    "recall": 0.5557692307692308
+   },
+   {
+    "knob": 1.0,
+    "legit_intervention": 0.060555058191584604,
+    "recall": 0.5903846153846154
+   },
+   {
+    "knob": 1.25,
+    "legit_intervention": 0.07341092211280215,
+    "recall": 0.6326923076923077
+   },
+   {
+    "knob": 1.5,
+    "legit_intervention": 0.08132497761862131,
+    "recall": 0.6519230769230769
+   },
+   {
+    "knob": 2.0,
+    "legit_intervention": 0.13102954341987466,
+    "recall": 0.6923076923076923
+   },
+   {
+    "knob": 2.5,
+    "legit_intervention": 0.2024709042076992,
+    "recall": 0.7326923076923076
+   },
+   {
+    "knob": 3.0,
+    "legit_intervention": 0.21915846016114593,
+    "recall": 0.7365384615384616
+   },
+   {
+    "knob": 4.0,
+    "legit_intervention": 0.43727842435094,
+    "recall": 0.8096153846153846
+   }
+  ],
+  "stateful_behaviour": [
+   {
+    "knob": 0.0,
+    "legit_intervention": 0.053822739480752016,
+    "recall": 0.4173076923076923
+   },
+   {
+    "knob": 0.002,
+    "legit_intervention": 0.058764547896150404,
+    "recall": 0.5442307692307692
+   },
+   {
+    "knob": 0.005,
+    "legit_intervention": 0.058764547896150404,
+    "recall": 0.5442307692307692
+   },
+   {
+    "knob": 0.01,
+    "legit_intervention": 0.0623455684870188,
+    "recall": 0.5769230769230769
+   },
+   {
+    "knob": 0.015,
+    "legit_intervention": 0.0672515666965085,
+    "recall": 0.6326923076923077
+   },
+   {
+    "knob": 0.02,
+    "legit_intervention": 0.06968666069829901,
+    "recall": 0.6442307692307693
+   },
+   {
+    "knob": 0.03,
+    "legit_intervention": 0.08465532676812891,
+    "recall": 0.6846153846153846
+   },
+   {
+    "knob": 0.04,
+    "legit_intervention": 0.09092211280214861,
+    "recall": 0.7019230769230769
+   },
+   {
+    "knob": 0.05,
+    "legit_intervention": 0.10786034019695613,
+    "recall": 0.7365384615384616
+   },
+   {
+    "knob": 0.065,
+    "legit_intervention": 0.11054610564010743,
+    "recall": 0.7423076923076923
+   },
+   {
+    "knob": 0.08,
+    "legit_intervention": 0.19348254252461952,
+    "recall": 0.7653846153846153
+   },
+   {
+    "knob": 0.1,
+    "legit_intervention": 0.19348254252461952,
+    "recall": 0.7653846153846153
+   }
+  ],
+  "full": [
+   {
+    "knob": 0.0,
+    "legit_intervention": 0.060555058191584604,
+    "recall": 0.5903846153846154
+   },
+   {
+    "knob": 0.002,
+    "legit_intervention": 0.0654610564010743,
+    "recall": 0.6576923076923077
+   },
+   {
+    "knob": 0.005,
+    "legit_intervention": 0.0654610564010743,
+    "recall": 0.6576923076923077
+   },
+   {
+    "knob": 0.01,
+    "legit_intervention": 0.06900626678603403,
+    "recall": 0.6826923076923077
+   },
+   {
+    "knob": 0.015,
+    "legit_intervention": 0.07380483437779767,
+    "recall": 0.7153846153846154
+   },
+   {
+    "knob": 0.02,
+    "legit_intervention": 0.07623992837958818,
+    "recall": 0.7269230769230769
+   },
+   {
+    "knob": 0.03,
+    "legit_intervention": 0.09113697403760071,
+    "recall": 0.7519230769230769
+   },
+   {
+    "knob": 0.04,
+    "legit_intervention": 0.09733213965980304,
+    "recall": 0.7596153846153846
+   },
+   {
+    "knob": 0.05,
+    "legit_intervention": 0.11409131602506714,
+    "recall": 0.7942307692307692
+   },
+   {
+    "knob": 0.065,
+    "legit_intervention": 0.11677708146821844,
+    "recall": 0.8
+   },
+   {
+    "knob": 0.08,
+    "legit_intervention": 0.19896150402864818,
+    "recall": 0.8153846153846154
+   },
+   {
+    "knob": 0.1,
+    "legit_intervention": 0.19896150402864818,
+    "recall": 0.8153846153846154
+   }
+  ]
+ },
+ "matched_recall": {
+  "stateful@0.07": 0.5122552841302841,
+  "stateful@0.08": 0.5363852228173837,
+  "stateful@0.10": 0.5718523938373185,
+  "stateful_intent@0.07": 0.6214672166273838,
+  "stateful_intent@0.08": 0.6487034458753915,
+  "stateful_intent@0.10": 0.667096403236533,
+  "stateful_behaviour@0.07": 0.6450761409642989,
+  "stateful_behaviour@0.08": 0.6720555760029444,
+  "stateful_behaviour@0.10": 0.720474873963246,
+  "full@0.07": 0.689462543053961,
+  "full@0.08": 0.733233173076923,
+  "full@0.10": 0.7651257396449704
+ },
+ "latency": {
+  "static": {
+   "p50_ms": 0.07234650001919363,
+   "p95_ms": 0.0966722999464764,
+   "mean_ms": 0.0746044436603673
+  },
+  "stateful": {
+   "p50_ms": 0.0732495000193012,
+   "p95_ms": 0.08865640015756068,
+   "mean_ms": 0.07453600467079013
+  },
+  "stateful_behaviour": {
+   "p50_ms": 0.13140850001036597,
+   "p95_ms": 0.6501304997982496,
+   "mean_ms": 0.2752060346667046
+  },
+  "full": {
+   "p50_ms": 0.132773000132147,
+   "p95_ms": 0.7541603999243295,
+   "mean_ms": 0.3094416033325918
+  }
+ },
+ "runtime_s": 20.435450792312622
+}
