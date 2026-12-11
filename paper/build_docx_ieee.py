@@ -196,17 +196,20 @@ a_cols = a_sect.find(qn("w:cols"))
 a_cols.set(qn("w:num"), "4"); a_cols.set(qn("w:space"), "240"); a_cols.set(qn("w:equalWidth"), "1")
 for c in list(a_cols):
     a_cols.remove(c)
-names = re.findall(r"\\IEEEauthorblockN\{(.*?)\}\n", tex)
-blocksA = re.findall(r"\\IEEEauthorblockA\{(.*?)\}\n", tex, re.S)
+_ablocks = re.findall(r"\\begin\{tabular\}\[t\]\{@\{\}c@\{\}\}\n(.*?)\n\\end\{tabular\}", tex[:tex.index(r"\maketitle")], re.S)
 authors = []
-for n, ab in zip(names, blocksA):
+for blk in _ablocks:
+    items = [x.strip() for x in blk.split("\\\\") if x.strip()]
+    name = items[0]
     lines = []
-    for it in ab.split(r"\\"):
-        it = it.strip()
+    for it in items[1:]:
+        it = re.sub(r"\\rule\{[^}]*\}\{[^}]*\}", "", it).strip()
+        it = re.sub(r"^\{\\fontsize\{[^}]*\}\{[^}]*\}\\selectfont\s*", "", it)
+        it = it[:-1] if it.endswith("}") and it.count("{") < it.count("}") else it
         ital = it.startswith(r"\textit{")
         txt = it[len(r"\textit{"):-1] if ital else it
         lines.append((txt.replace("\\&", "&"), ital))
-    authors.append((n, lines))
+    authors.append((name, lines))
 assert len(authors) == 4, authors
 anchor = author_sect_p
 p = parse_xml('<w:p %s><w:pPr><w:pStyle w:val="Author"/><w:spacing w:before="100" w:beforeAutospacing="1"/></w:pPr></w:p>' % nsdecls("w"))
@@ -229,11 +232,11 @@ for idx, (n, lines) in enumerate(authors):
         par.add_run().add_break(WD_BREAK.COLUMN)
 # make sure the author section paragraph itself stays tiny
 Paragraph(author_sect_p, doc._body)
-# slightly more space between the author row and the abstract (+4 pt)
+# slightly more space between the author row and the abstract (+4 pt, plus a 7 pt spacer)
 _sp = author_sect_p.find(qn("w:pPr"))
 for _old in _sp.findall(qn("w:spacing")): _sp.remove(_old)
 _sp.append(parse_xml('<w:spacing %s w:before="0" w:after="60" w:line="140" w:lineRule="exact"/>' % nsdecls("w")))
-author_sect_p.addnext(parse_xml('<w:p %s><w:pPr><w:spacing w:before="0" w:after="0" w:line="70" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>' % nsdecls("w")))
+author_sect_p.addnext(parse_xml('<w:p %s><w:pPr><w:spacing w:before="0" w:after="0" w:line="140" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>' % nsdecls("w")))
 
 # ---------------------------------------------------------------- content builders
 def para(style, runs=None, text=None):
@@ -422,11 +425,49 @@ def text_paras(chunk):
 WIDTHS_REL = [1.0, 1.0, 1.0, 1.05, 0.9]
 COL = 4880          # one text column of the template page, in twips
 FULL = 10120
+def emit_table(tk, blk):
+    wide = tk.group(4).endswith("*")
+    hdr, data = parse_tabular(blk)
+    # header rows with \multicolumn
+    hrows = []
+    for row in hdr:
+        hr = []
+        for c in row:
+            m = re.match(r"\\multicolumn\{(\d+)\}\{[^}]*\}\{(.*)\}$", c)
+            hr.append((m.group(2), int(m.group(1))) if m else (c, 1))
+        hrows.append(hr)
+    n = len(data[0])
+    label = re.search(r"\\label\{([^}]+)\}", blk).group(1)
+    if wide:
+        section_break(2)
+        widths = [1700] + [int((FULL - 1700) / (n - 1))] * (n - 1)
+        widths[-1] += FULL - sum(widths)
+    elif label == "tab:rw":
+        widths = [int(COL * w / sum(WIDTHS_REL)) for w in WIDTHS_REL]
+        widths[-1] += COL - sum(widths)
+    else:
+        widths = {"tab:rq3": [560] + [720] * 6, "tab:abl": [740] + [828] * 5, "tab:paysim": [1300, 830, 640, 640, 640, 830]}[label]
+        assert sum(widths) == COL, (label, sum(widths))
+    add_caption_table(blk)
+    make_table(hrows, data, widths, left_cols=1, text_cols=(1, 2, 3, 4) if label == "tab:rw" else (),
+               size=None if wide else 7, margin=None if wide else 30, grid=(label == "tab:rw"))
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_after = Pt(2)
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.line_spacing = Pt(4)
+    if wide:
+        section_break(1)
+
+
+DEFER_MAIN_TABLE = "Experimental Setup"   # docx only: the wide Table II is emitted just before this heading so that it fits on its page
+_main_tk = next(t for t in tokens if t.group(4) and "tab:main" in t.group(0))
 for tk in tokens:
     text_paras(main_txt[pos:tk.start()])
     pos = tk.end()
     blk = tk.group(0)
     if tk.group(1):
+        if tk.group(1) == DEFER_MAIN_TABLE:
+            emit_table(_main_tk, _main_tk.group(0))
         para("Heading 1", runs=inline(tk.group(1)))
     elif tk.group(2):
         para("Heading 2", runs=inline(tk.group(2)))
@@ -435,37 +476,9 @@ for tk in tokens:
             it = re.sub(r"\\end\{itemize\}.*", "", it, flags=re.S).strip()
             para("bullet list", runs=inline(it))
     elif tk.group(4):
-        wide = tk.group(4).endswith("*")
-        hdr, data = parse_tabular(blk)
-        # header rows with \multicolumn
-        hrows = []
-        for row in hdr:
-            hr = []
-            for c in row:
-                m = re.match(r"\\multicolumn\{(\d+)\}\{[^}]*\}\{(.*)\}$", c)
-                hr.append((m.group(2), int(m.group(1))) if m else (c, 1))
-            hrows.append(hr)
-        n = len(data[0])
-        label = re.search(r"\\label\{([^}]+)\}", blk).group(1)
-        if wide:
-            section_break(2)
-            widths = [1700] + [int((FULL - 1700) / (n - 1))] * (n - 1)
-            widths[-1] += FULL - sum(widths)
-        elif label == "tab:rw":
-            widths = [int(COL * w / sum(WIDTHS_REL)) for w in WIDTHS_REL]
-            widths[-1] += COL - sum(widths)
-        else:
-            widths = {"tab:rq3": [560] + [720] * 6, "tab:abl": [740] + [828] * 5, "tab:paysim": [1300, 830, 640, 640, 640, 830]}[label]
-            assert sum(widths) == COL, (label, sum(widths))
-        add_caption_table(blk)
-        make_table(hrows, data, widths, left_cols=1, text_cols=(1, 2, 3, 4) if label == "tab:rw" else (),
-                   size=None if wide else 7, margin=None if wide else 30, grid=(label == "tab:rw"))
-        spacer = doc.add_paragraph()
-        spacer.paragraph_format.space_after = Pt(2)
-        spacer.paragraph_format.space_before = Pt(0)
-        spacer.paragraph_format.line_spacing = Pt(4)
-        if wide:
-            section_break(1)
+        if 'tab:main' in blk and DEFER_MAIN_TABLE:
+            continue
+        emit_table(tk, blk)
     elif tk.group(5):
         wide = tk.group(5).endswith("*")
         if wide:

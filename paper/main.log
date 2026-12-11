@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.12.11)  11 DEC 2026 09:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.12.11)  11 DEC 2026 15:17
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -477,19 +477,21 @@ Package hyperref Info: Link coloring OFF on input line 31.
 \@outlinefile=\write3
 \openout3 = `main.out'.
 
+LaTeX Font Info:    Calculating math sizes for size <11> on input line 63.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 63.
 
-
-LaTeX Font Info:    Trying to load font information for U+msa on input line 75.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 75.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 63.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
+
+
 
 [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-
 dist/fonts/enc/dvips/base/8r.enc}
@@ -499,7 +501,7 @@ dist/fonts/enc/dvips/base/8r.enc}
 <figures/fig_architecture.pdf, id=138, 207.68591pt x 168.88431pt>
 File: figures/fig_architecture.pdf Graphic file (type pdf)
 <use figures/fig_architecture.pdf>
-Package pdftex.def Info: figures/fig_architecture.pdf  used on input line 125.
+Package pdftex.def Info: figures/fig_architecture.pdf  used on input line 131.
 (pdftex.def)             Requested size: 151.20154pt x 122.95981pt.
 
 
@@ -508,33 +510,34 @@ Package pdftex.def Info: figures/fig_architecture.pdf  used on input line 125.
 [2 <./figures/fig_architecture.pdf>]
 
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 1
-60.
+66.
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 )
-<figures/fig_per_family.pdf, id=204, 473.93939pt x 150.24661pt>
+<figures/fig_per_family.pdf, id=205, 473.93939pt x 150.24661pt>
 File: figures/fig_per_family.pdf Graphic file (type pdf)
 <use figures/fig_per_family.pdf>
-Package pdftex.def Info: figures/fig_per_family.pdf  used on input line 196.
+Package pdftex.def Info: figures/fig_per_family.pdf  used on input line 202.
 (pdftex.def)             Requested size: 474.71906pt x 150.49382pt.
 
 
 [3]
-Underfull \vbox (badness 2197) has occurred while \output is active []
-
-
-
 <figures/fig_tradeoff.pdf, id=218, 242.3937pt x 151.8473pt>
 File: figures/fig_tradeoff.pdf Graphic file (type pdf)
 <use figures/fig_tradeoff.pdf>
-Package pdftex.def Info: figures/fig_tradeoff.pdf  used on input line 230.
+Package pdftex.def Info: figures/fig_tradeoff.pdf  used on input line 236.
 (pdftex.def)             Requested size: 252.0pt x 157.86649pt.
+
+
+
+Underfull \vbox (badness 2762) has occurred while \output is active []
+
 
 
 [4 <./figures/fig_per_family.pdf> <./figures/fig_tradeoff.pdf>]
 
 
-Underfull \hbox (badness 3965) in paragraph at lines 293--294
+Underfull \hbox (badness 3965) in paragraph at lines 299--300
 []\OT1/ptm/m/n/8 Google, ``Agent Pay-ments Pro-to-col (AP2),'' [On-line]. Avail
 -able:
  []
@@ -561,13 +564,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 4E95DBA98A1214F8414B543F7ABD4EA4;3535.
  ) 
 Here is how much of TeX's memory you used:
- 11456 strings out of 475178
- 177498 string characters out of 5766538
+ 11482 strings out of 475178
+ 177913 string characters out of 5766538
  598225 words of memory out of 5000000
- 34250 multiletter control sequences out of 15000+600000
- 598563 words of font info for 111 fonts, out of 8000000 for 9000
+ 34274 multiletter control sequences out of 15000+600000
+ 603612 words of font info for 125 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,79p,1428b,444s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,20n,79p,1428b,444s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texliv
@@ -578,7 +581,7 @@ ype1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/time
 s/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><
 /usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texl
 ive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (5 pages, 265898 bytes).
+Output written on main.pdf (5 pages, 266127 bytes).
 PDF statistics:
  328 PDF objects out of 1000 (max. 8388607)
  254 compressed objects within 3 object streams
